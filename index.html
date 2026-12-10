@@ -263,6 +263,22 @@ async function loadAdminBanners(){
  box.innerHTML=(data||[]).length?data.map((b,i)=>'<div class="admin-row banner-admin-row"><img src="'+esc(b.image_url)+'" alt="بنر '+(i+1)+'"><div style="flex:1"><b>بنر '+(i+1)+'</b><br><small>مقصد: '+esc(b.target_category||'بدون لینک')+'</small></div><button class="btn outline" onclick="deleteBanner('+JSON.stringify(b.id)+')">حذف</button></div>').join(''):'هنوز عکسی برای اسلایدر اضافه نکرده‌ای.';
 }
 function renderBannerCategoryOptions(){const select=$('bannerCategory');if(!select)return;const current=select.value;select.innerHTML='<option value="">انتخاب دسته‌بندی مقصد بنر</option>'+(categories||[]).map(cat=>'<option value="'+esc(cat)+'">'+esc(cat)+'</option>').join('');if(current&&categories.includes(current))select.value=current;else if(categories.includes('دستکش'))select.value='دستکش';}
+async function compressImageForUpload(file,maxWidth=1200,quality=0.82){
+ if(!file||!file.type?.startsWith('image/')||file.type==='image/svg+xml')return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,maxWidth/bitmap.width);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:true});
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+  if(!blob||blob.size>=file.size)return file;
+  return new File([blob],(file.name||'image').replace(/\.[^.]+$/,'')+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }catch(error){console.warn('فشرده‌سازی تصویر انجام نشد؛ فایل اصلی بارگذاری می‌شود.',error);return file;}
+}
 async function uploadBanner(){
  const msg=$('bannerAdminMsg'),button=document.querySelector('button[onclick="uploadBanner()"]'),file=$('bannerImage')?.files?.[0];
  const show=(t)=>{if(msg)msg.innerHTML='<div class="msg">'+t+'</div>';};
@@ -270,11 +286,14 @@ async function uploadBanner(){
  if(!file){show('لطفاً ابتدا یک عکس انتخاب کن.');return;}
   const target_category=$('bannerCategory')?.value||null;if(!target_category){show('لطفاً دسته‌بندی مقصد بنر را انتخاب کن.');return;}
  if(!file.type.startsWith('image/')){show('فقط فایل تصویری انتخاب کن.');return;}
- if(file.size>5*1024*1024){show('حجم عکس باید کمتر از ۵ مگابایت باشد.');return;}
+ if(file.size>15*1024*1024){show('حجم عکس اولیه نباید بیشتر از ۱۵ مگابایت باشد.');return;}
  try{
-  if(button){button.disabled=true;button.textContent='در حال بارگذاری...';}
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path='banners/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const {error:upErr}=await sb.storage.from('evein-products').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+  if(button){button.disabled=true;button.textContent='در حال آماده‌سازی عکس...';}
+  const optimized=await compressImageForUpload(file,1600,0.80);
+  if(optimized.size>5*1024*1024){show('حجم عکس بعد از فشرده‌سازی هنوز بیشتر از ۵ مگابایت است. یک عکس سبک‌تر انتخاب کن.');return;}
+  if(button)button.textContent='در حال بارگذاری...';
+  const path='banners/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.webp';
+  const {error:upErr}=await sb.storage.from('evein-products').upload(path,optimized,{upsert:false,contentType:'image/webp'});
   if(upErr){show('بارگذاری عکس انجام نشد: '+esc(upErr.message));return;}
   const image_url=sb.storage.from('evein-products').getPublicUrl(path).data.publicUrl;
   const {data:existing,error:readErr}=await sb.from('banner_slides').select('sort_order').order('sort_order',{ascending:false}).limit(1);
@@ -308,10 +327,13 @@ async function saveProduct(){
   if(!name||!category||$('pPrice').value.trim()===''||$('pStock').value.trim()===''||!Number.isFinite(price)||!Number.isFinite(stock)||price<0||stock<0){showError('نام محصول، دسته‌بندی، قیمت و موجودی را کامل و درست وارد کن.');return;}
   let image_url=products.find(p=>p.id===editingId)?.image_url||null;
   if(file){
-   if(file.size>5*1024*1024){showError('حجم عکس باید کمتر از ۵ مگابایت باشد.');return;}
-   msg.innerHTML='<div class="msg">در حال بارگذاری عکس محصول...</div>';
-   const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=`${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-   const {error:upErr}=await sb.storage.from('evein-products').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+   if(file.size>15*1024*1024){showError('حجم عکس اولیه نباید بیشتر از ۱۵ مگابایت باشد.');return;}
+   msg.innerHTML='<div class="msg">در حال فشرده‌سازی عکس محصول...</div>';
+   const optimized=await compressImageForUpload(file,1200,0.82);
+   if(optimized.size>5*1024*1024){showError('حجم عکس بعد از فشرده‌سازی هنوز بیشتر از ۵ مگابایت است. یک عکس سبک‌تر انتخاب کن.');return;}
+   msg.innerHTML='<div class="msg">عکس فشرده شد؛ در حال بارگذاری محصول...</div>';
+   const path=`${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
+   const {error:upErr}=await sb.storage.from('evein-products').upload(path,optimized,{upsert:false,contentType:'image/webp'});
    if(upErr){showError('عکس بارگذاری نشد: '+upErr.message+' (دسترسی مخزن عکس‌ها یا نام مخزن را بررسی می‌کنیم)');return;}
    image_url=sb.storage.from('evein-products').getPublicUrl(path).data.publicUrl;
   }
