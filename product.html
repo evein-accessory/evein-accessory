@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>جزئیات محصول | فروشگاه EVEIN</title>
+<meta name="description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی EVEIN؛ اکسسوری زنانه و مردانه.">
+<meta property="og:site_name" content="EVEIN">
+<meta property="og:type" content="product">
+<meta property="og:title" content="جزئیات محصول | فروشگاه EVEIN">
+<meta property="og:description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی EVEIN.">
+<meta property="og:url" content="https://evein-accessory.github.io/evein-accessory/product.html">
+<link rel="icon" href="data:,">
+<style>
+:root{--primary:#6E5B66;--secondary:#EADDE4;--pink:#f8e5ed;--accent:#b85d88;--text:#332b30;--muted:#766a71}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--text);font-family:Vazirmatn,Tahoma,Arial,sans-serif;line-height:1.9}
+header{background:#fff;border-bottom:1px solid #eee;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{color:var(--primary);font-weight:800;font-size:25px;text-decoration:none;letter-spacing:1px}.logo small{display:block;font-size:9px;letter-spacing:3px;text-align:center;line-height:1}
+a{color:var(--primary)}.wrap{max-width:1050px;margin:34px auto;padding:0 18px}.crumb{font-size:13px;color:var(--muted);margin-bottom:18px}
+.product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:35px;align-items:start}
+.photo{background:#faf7f8;border-radius:18px;overflow:hidden;min-height:260px;display:flex;align-items:center;justify-content:center}
+.photo img{display:block;width:100%;max-height:620px;object-fit:contain}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.5;margin:0 0 10px}.category{color:var(--muted);font-size:14px}
+.price{font-size:25px;color:var(--accent);font-weight:800;margin:20px 0 5px}
+.stock{font-size:14px;color:var(--muted);margin-bottom:20px}
+.desc{white-space:pre-wrap;border-top:1px solid #eee;padding-top:18px;margin-top:16px}
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:12px;padding:12px 22px;background:var(--primary);color:white;font:inherit;font-weight:700;margin-top:22px}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+.state{padding:30px;text-align:center;background:#faf7f8;border-radius:16px}
+footer{text-align:center;padding:28px 15px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.product{grid-template-columns:1fr;gap:20px}.wrap{margin:22px auto}.photo{max-height:480px}.photo img{max-height:480px}}
+</style>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><a class="logo" href="index.html">evein<small>ACCESSORIES</small></a><a href="index.html">بازگشت به فروشگاه</a></header>
+<main class="wrap">
+<div class="crumb"><a href="index.html">خانه</a> / <a href="index.html#products">محصولات</a> / جزئیات محصول</div>
+<div id="content" class="state">در حال دریافت اطلاعات محصول...</div>
+</main>
+<footer>فروشگاه اینترنتی EVEIN · اکسسوری زنانه و مردانه</footer>
+<script>
+const SUPABASE_URL='https://epohavhdjzdywtypnqlm.supabase.co';
+const SUPABASE_KEY='sb_publishable_zUQChcmQoXs36Q77afILfw_KzHd4W2t';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const id=new URLSearchParams(location.search).get('id');
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function price(v){return Number(v||0).toLocaleString('fa-IR')+' تومان';}
+function meta(name,content){let el=document.querySelector('meta[name="'+name+'"]');if(!el){el=document.createElement('meta');el.name=name;document.head.appendChild(el);}el.content=content;}
+function property(name,content){let el=document.querySelector('meta[property="'+name+'"]');if(!el){el=document.createElement('meta');el.setAttribute('property',name);document.head.appendChild(el);}el.content=content;}
+async function load(){if(!id){document.getElementById('content').textContent='شناسه محصول مشخص نیست.';return;}
+const {data:p,error}=await sb.from('products').select('id,name,category,price,stock,description,image_url').eq('id',id).maybeSingle();
+if(error||!p){document.title='محصول پیدا نشد | EVEIN';document.getElementById('content').textContent='این محصول پیدا نشد یا در حال حاضر در دسترس نیست.';return;}
+const title=(p.name||'محصول')+' | خرید از فروشگاه EVEIN';
+const description=((p.description||'خرید اکسسوری زنانه و مردانه از فروشگاه EVEIN.')+' دسته‌بندی: '+(p.category||'اکسسوری')+'. قیمت: '+price(p.price)).slice(0,300);
+document.title=title;meta('description',description);
+const canonical='https://evein-accessory.github.io/evein-accessory/product.html?id='+encodeURIComponent(p.id);
+let link=document.querySelector('link[rel="canonical"]');if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);}link.href=canonical;
+property('og:title',title);property('og:description',description);property('og:url',canonical);property('og:image',p.image_url||'');
+const availability=Number(p.stock)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock';
+const schema={'@context':'https://schema.org/','@type':'Product',name:p.name||'محصول',description:p.description||description,image:p.image_url?[p.image_url]:undefined,category:p.category||undefined,sku:String(p.id),offers:{'@type':'Offer',price:String(p.price||0),priceCurrency:'IRR',availability,url:canonical}};
+const script=document.createElement('script');script.type='application/ld+json';script.textContent=JSON.stringify(schema);document.head.appendChild(script);
+document.getElementById('content').className='';
+document.getElementById('content').innerHTML='<article class="product"><div class="photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<span>تصویر محصول موجود نیست</span>')+'</div><section><h1>'+esc(p.name)+'</h1><div class="category">'+esc(p.category||'اکسسوری')+'</div><div class="price">'+price(p.price)+'</div><div class="stock">'+(Number(p.stock)>0?'موجود در انبار':'فعلاً ناموجود')+'</div><div class="desc">'+esc(p.description||'برای اطلاع از جزئیات بیشتر با فروشگاه تماس بگیرید.')+'</div><a class="btn" href="index.html?product='+encodeURIComponent(p.id)+'">مشاهده و سفارش این محصول</a><p class="note">پرداخت در محل و تحویل حضوری در تهران؛ ارسال به سراسر ایران.</p></section></article>';
+}
+load().catch(()=>{document.getElementById('content').textContent='در دریافت اطلاعات محصول خطایی رخ داد. لطفاً دوباره تلاش کنید.';});
+</script>
+</body>
+</html>
