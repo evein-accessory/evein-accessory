@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
-<title>جزئیات محصول | فروشگاه EVEIN</title>
-<meta name="description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی EVEIN؛ اکسسوری زنانه و مردانه.">
-<meta property="og:site_name" content="EVEIN">
+<title>جزئیات محصول | فروشگاه evein</title>
+<meta name="description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی evein؛ اکسسوری زنانه و مردانه.">
+<meta property="og:site_name" content="evein">
 <meta property="og:type" content="product">
-<meta property="og:title" content="جزئیات محصول | فروشگاه EVEIN">
-<meta property="og:description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی EVEIN.">
+<meta property="og:title" content="جزئیات محصول | فروشگاه evein">
+<meta property="og:description" content="مشاهده مشخصات و قیمت محصولات فروشگاه اینترنتی evein.">
 <meta property="og:url" content="https://evein-accessory.github.io/evein-accessory/product.html">
 <link rel="icon" href="data:,">
 <style>
@@ -39,7 +39,7 @@ footer{text-align:center;padding:28px 15px;color:var(--muted);font-size:13px}
 <div class="crumb"><a href="index.html">خانه</a> / <a href="index.html#products">محصولات</a> / جزئیات محصول</div>
 <div id="content" class="state">در حال دریافت اطلاعات محصول...</div>
 </main>
-<footer>فروشگاه اینترنتی EVEIN · اکسسوری زنانه و مردانه</footer>
+<footer>فروشگاه اینترنتی evein · اکسسوری زنانه و مردانه</footer>
 <script>
 const SUPABASE_URL='https://epohavhdjzdywtypnqlm.supabase.co';
 const SUPABASE_KEY='sb_publishable_zUQChcmQoXs36Q77afILfw_KzHd4W2t';
@@ -51,9 +51,9 @@ function meta(name,content){let el=document.querySelector('meta[name="'+name+'"]
 function property(name,content){let el=document.querySelector('meta[property="'+name+'"]');if(!el){el=document.createElement('meta');el.setAttribute('property',name);document.head.appendChild(el);}el.content=content;}
 async function load(){if(!id){document.getElementById('content').textContent='شناسه محصول مشخص نیست.';return;}
 const {data:p,error}=await sb.from('products').select('id,name,category,price,stock,description,image_url').eq('id',id).maybeSingle();
-if(error||!p){document.title='محصول پیدا نشد | EVEIN';document.getElementById('content').textContent='این محصول پیدا نشد یا در حال حاضر در دسترس نیست.';return;}
-const title=(p.name||'محصول')+' | خرید از فروشگاه EVEIN';
-const description=((p.description||'خرید اکسسوری زنانه و مردانه از فروشگاه EVEIN.')+' دسته‌بندی: '+(p.category||'اکسسوری')+'. قیمت: '+price(p.price)).slice(0,300);
+if(error||!p){document.title='محصول پیدا نشد | evein';document.getElementById('content').textContent='این محصول پیدا نشد یا در حال حاضر در دسترس نیست.';return;}
+const title=(p.name||'محصول')+' | خرید از فروشگاه evein';
+const description=((p.description||'خرید اکسسوری زنانه و مردانه از فروشگاه evein.')+' دسته‌بندی: '+(p.category||'اکسسوری')+'. قیمت: '+price(p.price)).slice(0,300);
 document.title=title;meta('description',description);
 const canonical='https://evein-accessory.github.io/evein-accessory/product.html?id='+encodeURIComponent(p.id);
 let link=document.querySelector('link[rel="canonical"]');if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link);}link.href=canonical;
